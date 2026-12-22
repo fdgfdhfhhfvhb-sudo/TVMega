@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">TVMega</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_live">Live TV</string>
+    <string name="nav_series">Series</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_music">Music</string>
+    <string name="nav_watchlist">My Watchlist</string>
+    <string name="nav_profile">Profile</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_back">Back</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="action_play">Play</string>
+    <string name="action_retry">Retry</string>
+    <string name="empty_watchlist_title">My Watchlist is Empty</string>
+    <string name="empty_history_title">Your Watch History is Empty</string>
+    <string name="offline_title">No Internet Connection</string>
+</resources>

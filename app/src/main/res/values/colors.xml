@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tvmega_bg">#FF090B10</color>
+    <color name="tvmega_surface">#FF121620</color>
+    <color name="tvmega_primary">#FFE50914</color>
+    <color name="tvmega_amber">#FFFF9F1C</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

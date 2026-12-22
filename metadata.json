@@ -1,0 +1,6 @@
+{
+  "name": "TVMega",
+  "description": "Premium dark-mode OTT streaming platform for Movies, Series, Live TV, and Music across smartphones, tablets, and Android TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">TVMega</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_search">Recherche</string>
+    <string name="nav_live">TV en direct</string>
+    <string name="nav_series">Séries</string>
+    <string name="nav_movies">Films</string>
+    <string name="nav_music">Musique</string>
+    <string name="nav_watchlist">Ma Liste</string>
+    <string name="nav_profile">Profil</string>
+    <string name="action_continue">Continuer</string>
+    <string name="action_skip">Passer</string>
+    <string name="action_back">Retour</string>
+    <string name="action_get_started">Commencer</string>
+    <string name="action_play">Lire</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="empty_watchlist_title">Ma Liste est vide</string>
+    <string name="empty_history_title">Votre historique est vide</string>
+    <string name="offline_title">Aucune connexion Internet</string>
+</resources>

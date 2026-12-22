@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">TVMega</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_search">بحث</string>
+    <string name="nav_live">بث مباشر</string>
+    <string name="nav_series">مسلسلات</string>
+    <string name="nav_movies">أفلام</string>
+    <string name="nav_music">موسيقى</string>
+    <string name="nav_watchlist">قائمتي</string>
+    <string name="nav_profile">الملف الشخصي</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_skip">تخطي</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_get_started">ابدأ الآن</string>
+    <string name="action_play">تشغيل</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="empty_watchlist_title">قائمتي فارغة</string>
+    <string name="empty_history_title">سجل المشاهدة فارغ</string>
+    <string name="offline_title">لا يوجد اتصال بالإنترنت</string>
+</resources>
