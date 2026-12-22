@@ -3,9 +3,6 @@ name: Build Release APK
 on:
   push:
     branches: [main]
-    paths:
-      - '**'
-      - '!README.md'
   workflow_dispatch:
 
 permissions:
@@ -17,9 +14,9 @@ concurrency:
 
 jobs:
   build:
-    name: Verify and build release APK
+    name: Test and build signed release APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -29,52 +26,58 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK platform and build tools
+      - name: Install Android SDK components
         run: |
           sdkmanager "platforms;android-37" "build-tools;37.0.0"
           yes | sdkmanager --licenses >/dev/null
 
-      - name: Make Gradle wrapper executable
+      - name: Prepare Gradle wrapper
         run: chmod +x ./gradlew
 
-      # A temporary CI-only key makes the APK installable. It is not a
-      # long-term upload key and must not be used for Play Store updates.
-      - name: Create temporary CI signing key
+      # CI-only signing key. Use a random password instead of the GitHub token.
+      - name: Create temporary signing key
+        shell: bash
         run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/tvmega-ci-release.jks"
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$STORE_PASSWORD"
           keytool -genkeypair -noprompt \
-            -keystore "$RUNNER_TEMP/tvmega-ci-release.jks" \
-            -storepass "${{ secrets.GITHUB_TOKEN }}" \
-            -keypass "${{ secrets.GITHUB_TOKEN }}" \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
             -alias upload -keyalg RSA -keysize 2048 -validity 3650 \
             -dname "CN=TVMega CI,O=TVMega,C=US"
-        env:
-          KEYSTORE_PATH: ${{ runner.temp }}/tvmega-ci-release.jks
-          STORE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          {
+            echo "KEYSTORE_PATH=$KEYSTORE_PATH"
+            echo "STORE_PASSWORD=$STORE_PASSWORD"
+            echo "KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Validate Gradle project
+        run: ./gradlew --no-daemon --stacktrace help
 
       - name: Run unit tests
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
-        env:
-          KEYSTORE_PATH: ${{ runner.temp }}/tvmega-ci-release.jks
-          STORE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build release APK
         run: ./gradlew --no-daemon --stacktrace assembleRelease
-        env:
-          KEYSTORE_PATH: ${{ runner.temp }}/tvmega-ci-release.jks
-          STORE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-          KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify APK output
+      - name: Verify release APK
+        shell: bash
         run: |
-          test -s app/build/outputs/apk/release/app-release.apk
-          ls -lh app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK" | head -n 1
+          sha256sum "$APK"
+          ls -lh "$APK"
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
