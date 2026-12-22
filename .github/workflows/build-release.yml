@@ -1,0 +1,85 @@
+name: Build Release APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Verify and build release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform and build tools
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          yes | sdkmanager --licenses >/dev/null
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      # A temporary CI-only key makes the APK installable. It is not a
+      # long-term upload key and must not be used for Play Store updates.
+      - name: Create temporary CI signing key
+        run: |
+          keytool -genkeypair -noprompt \
+            -keystore "$RUNNER_TEMP/tvmega-ci-release.jks" \
+            -storepass "${{ secrets.GITHUB_TOKEN }}" \
+            -keypass "${{ secrets.GITHUB_TOKEN }}" \
+            -alias upload -keyalg RSA -keysize 2048 -validity 3650 \
+            -dname "CN=TVMega CI,O=TVMega,C=US"
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/tvmega-ci-release.jks
+          STORE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/tvmega-ci-release.jks
+          STORE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build release APK
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/tvmega-ci-release.jks
+          STORE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+          KEY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify APK output
+        run: |
+          test -s app/build/outputs/apk/release/app-release.apk
+          ls -lh app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TVMega-release-APK
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
